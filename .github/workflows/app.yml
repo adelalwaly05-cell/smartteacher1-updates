@@ -38,4 +38,30 @@ jobs:
       - run: npm ci
       - run: npx cap sync ios
       - run: xcodebuild -version
-      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO | tail -30
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build build CODE_SIGNING_ALLOWED=NO | tail -30
+      - name: run in iPhone simulator and capture screens
+        run: |
+          APP=$(find build/Build/Products -name "App.app" -maxdepth 3 | head -1)
+          echo "app: $APP"
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import sys,json;d=json.load(sys.stdin)['devices'];c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')];print(c[-1]['udid'])")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryLevel 100 --cellularBars 4 || true
+          xcrun simctl install "$DEV" "$APP"
+          mkdir -p ../app-build/ios-shots
+          (xcrun simctl io "$DEV" recordVideo --codec h264 --force ../app-build/ios-shots/demo.mp4 & echo $! > /tmp/rec.pid)
+          sleep 2
+          xcrun simctl launch "$DEV" com.smartteacher1.app
+          sleep 3;  xcrun simctl io "$DEV" screenshot ../app-build/ios-shots/1-start.png
+          sleep 12; xcrun simctl io "$DEV" screenshot ../app-build/ios-shots/2-site.png
+          sleep 15; xcrun simctl io "$DEV" screenshot ../app-build/ios-shots/3-site.png
+          kill -INT $(cat /tmp/rec.pid); sleep 4
+          (cd build/Build/Products/Debug-iphonesimulator && zip -qr ../../../../../app-build/smartteacher1-ios-simulator.zip App.app)
+          ls -la ../app-build ../app-build/ios-shots
+      - name: publish
+        run: |
+          cd ..
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add app-build
+          git commit -m "ios simulator build + screens ${GITHUB_SHA::7}" || exit 0
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
