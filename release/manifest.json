@@ -1,7 +1,7 @@
 {
- "id": "2026-11-23-frs3-1129",
- "file": "release/frs3-1129.zip",
- "sha256": "bfe603b4fe17b84e865c9aa24677957e1d6ebd41603745b6b7e6914a145d44dd",
+ "id": "2026-12-15-login",
+ "file": "release/login-1215.zip",
+ "sha256": "746af1d99f2e55f71b602136e538fe98ad98c82ca361f0d1b859e1f59ea07deb",
  "note": "",
  "notify": false,
  "silent": true
