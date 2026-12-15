@@ -1,0 +1,28 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المكتبة التعليمية</title>
+<style>
+html,body{margin:0;height:100%;background:#3a57a4;color:#fff;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif}
+.w{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center}
+img{width:120px;height:120px;border-radius:28px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+h1{font-size:24px;margin:0}p{margin:0;opacity:.9;font-size:16px;line-height:1.7}
+.sp{width:34px;height:34px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+button{font:inherit;font-weight:700;font-size:17px;background:#fff;color:#3a57a4;border:0;border-radius:999px;padding:12px 30px}
+[hidden]{display:none!important}
+</style></head><body><div class="w">
+<img src="icon.png" alt="">
+<h1>المكتبة التعليمية</h1>
+<div id="ld"><div class="sp"></div></div>
+<div id="off" hidden><p>لا يوجد اتصال بالإنترنت.<br>تأكد من الاتصال ثم اضغط «إعادة المحاولة».</p><br><button id="rt">إعادة المحاولة</button></div>
+</div>
+<script>
+var SITE='https://smartteacher1.com/';
+function go(){document.getElementById('ld').hidden=false;document.getElementById('off').hidden=true;
+ var done=false,t=setTimeout(function(){if(!done)fail()},12000);
+ fetch(SITE+'?ping='+Date.now(),{mode:'no-cors',cache:'no-store'}).then(function(){done=true;clearTimeout(t);location.replace(SITE)}).catch(function(){done=true;clearTimeout(t);fail()})}
+function fail(){document.getElementById('ld').hidden=true;document.getElementById('off').hidden=false}
+document.getElementById('rt').onclick=go;
+if(navigator.onLine===false)fail();else go();
+window.addEventListener('online',go);
+</script></body></html>

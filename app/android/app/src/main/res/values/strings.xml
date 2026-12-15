@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">المكتبة التعليمية</string>
+    <string name="title_activity_main">المكتبة التعليمية</string>
+    <string name="package_name">com.smartteacher1.app</string>
+    <string name="custom_url_scheme">com.smartteacher1.app</string>
+</resources>
