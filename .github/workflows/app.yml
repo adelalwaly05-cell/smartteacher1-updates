@@ -27,7 +27,7 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git add app-build/smartteacher1-test.apk
           git commit -m "test apk ${GITHUB_SHA::7}" || exit 0
-          git pull --rebase && git push
+          git -c rebase.autoStash=true pull --rebase && git push
   ios:
     runs-on: macos-15-intel
     defaults: { run: { working-directory: app } }
@@ -71,5 +71,5 @@ jobs:
           git add -A app-build
           git status --short
           git commit -m "ios simulator build + screens ${GITHUB_SHA::7}" || { echo NOTHING; exit 0; }
-          for i in 1 2 3 4; do git pull --rebase -X theirs && git push && exit 0; sleep 7; done
+          for i in 1 2 3 4; do git -c rebase.autoStash=true pull --rebase -X theirs && git push && exit 0; sleep 7; done
           exit 1
