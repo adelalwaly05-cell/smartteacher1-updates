@@ -29,7 +29,7 @@ jobs:
           git commit -m "test apk ${GITHUB_SHA::7}" || exit 0
           git pull --rebase && git push
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     defaults: { run: { working-directory: app } }
     steps:
       - uses: actions/checkout@v4
@@ -37,4 +37,5 @@ jobs:
         with: { node-version: '22' }
       - run: npm ci
       - run: npx cap sync ios
+      - run: xcodebuild -version
       - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO | tail -30
