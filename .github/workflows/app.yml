@@ -28,6 +28,39 @@ jobs:
           git add app-build/smartteacher1-test.apk
           git commit -m "test apk ${GITHUB_SHA::7}" || exit 0
           git -c rebase.autoStash=true pull --rebase && git push
+  android-shots:
+    needs: android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: git pull --rebase || true
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            mkdir -p app-build/android-shots
+            adb install -r app-build/smartteacher1-test.apk
+            adb shell am start -n com.smartteacher1.app/.MainActivity
+            sleep 6; adb exec-out screencap -p > app-build/android-shots/1-start.png
+            sleep 20; adb exec-out screencap -p > app-build/android-shots/2-site.png
+      - name: publish
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A app-build/android-shots
+          git commit -m "android emulator screens" || exit 0
+          for i in 1 2 3 4; do git -c rebase.autoStash=true pull --rebase -X theirs && git push && exit 0; sleep 7; done
+          exit 1
   ios:
     runs-on: macos-15-intel
     defaults: { run: { working-directory: app } }
