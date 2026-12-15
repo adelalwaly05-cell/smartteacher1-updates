@@ -52,6 +52,9 @@ jobs:
             adb shell am start -n com.smartteacher1.app/.MainActivity
             sleep 6; adb exec-out screencap -p > app-build/android-shots/1-start.png
             sleep 20; adb exec-out screencap -p > app-build/android-shots/2-site.png
+            sleep 40; adb shell am force-stop com.smartteacher1.app; sleep 3
+            adb shell am start -n com.smartteacher1.app/.MainActivity
+            sleep 25; adb exec-out screencap -p > app-build/android-shots/3-site-again.png
       - name: publish
         if: always()
         run: |
