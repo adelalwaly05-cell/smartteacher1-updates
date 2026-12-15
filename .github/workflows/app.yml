@@ -40,11 +40,14 @@ jobs:
       - run: xcodebuild -version
       - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build build CODE_SIGNING_ALLOWED=NO | tail -30
       - name: run in iPhone simulator and capture screens
+        timeout-minutes: 25
         run: |
+          set -x
           APP=$(find build/Build/Products -name "App.app" -maxdepth 3 | head -1)
           echo "app: $APP"
           DEV=$(xcrun simctl list devices available -j | python3 -c "import sys,json;d=json.load(sys.stdin)['devices'];c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')];print(c[-1]['udid'])")
-          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          echo "device $DEV"
+          xcrun simctl boot "$DEV"; timeout 600 xcrun simctl bootstatus "$DEV" -b || true
           xcrun simctl status_bar "$DEV" override --time 9:41 --batteryLevel 100 --cellularBars 4 || true
           xcrun simctl install "$DEV" "$APP"
           mkdir -p ../app-build/ios-shots
@@ -58,10 +61,15 @@ jobs:
           (cd build/Build/Products/Debug-iphonesimulator && zip -qr ../../../../../app-build/smartteacher1-ios-simulator.zip App.app)
           ls -la ../app-build ../app-build/ios-shots
       - name: publish
+        if: always()
         run: |
           cd ..
+          ls -laR app-build | head -40
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add app-build
-          git commit -m "ios simulator build + screens ${GITHUB_SHA::7}" || exit 0
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          find app-build -size +90M -print -delete
+          git add -A app-build
+          git status --short
+          git commit -m "ios simulator build + screens ${GITHUB_SHA::7}" || { echo NOTHING; exit 0; }
+          for i in 1 2 3 4; do git pull --rebase -X theirs && git push && exit 0; sleep 7; done
+          exit 1
